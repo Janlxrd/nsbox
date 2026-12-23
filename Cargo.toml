@@ -1,0 +1,29 @@
+[package]
+name = "nsbox"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+publish = false
+default-run = "nsbox"
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+base64 = "0.23.1"
+env_logger = { version = "0.11.13", default-features = false }
+glob = "0.3.4"
+log = "0.4.35"
+serde_json = "1.0.157"
+tempfile = "3.27.0"
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "signal", "sync"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2.192"
+
+[dev-dependencies]
+tower = { version = "0.5.3", features = ["util"] }
+ureq = { version = "3.6.0", default-features = false }
+
+[profile.release]
+lto = "thin"
+strip = true

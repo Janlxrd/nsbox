@@ -1,0 +1,6 @@
+*
+
+!config/
+!src/
+!Cargo.toml
+!Cargo.lock

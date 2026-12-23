@@ -1,0 +1,18 @@
+services:
+  nsbox:
+    container_name: nsbox
+    hostname: nsbox
+    privileged: true
+    image: nsbox
+    pull_policy: never
+    ports:
+     - "8060:8060"
+    ipc: none
+    build: .
+    environment:
+      nsbox_DEBUG: 1
+    volumes:
+      - user-base:/nsbox/user_base
+
+volumes:
+  user-base:

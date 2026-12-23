@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nsbox .
+      - run: docker run -d --name nsbox --ipc=none --privileged -p 8060:8060 nsbox
+      - run: curl --retry 20 --retry-delay 1 --retry-all-errors -s http://localhost:8060/eval
+      - run: cargo test --test eval -- --ignored --test-threads 2
+        env:
+          NSBOX_URL: http://localhost:8060
+      - if: always()
+        run: sh scripts/bench.sh | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        run: docker logs --tail 200 nsbox
